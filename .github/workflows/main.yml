@@ -36,14 +36,14 @@ jobs:
         run: |
           set -e
           mkdir -p www
-          if [ -f "Nur Cargo.html" ]; then
-            cp "Nur Cargo.html" www/index.html
-          elif [ -f "index.html" ]; then
-            cp "index.html" www/index.html
-          else
-            echo "ERROR: Nur Cargo.html or index.html not found!"
+          ls -la
+          HTML_FILE=$(find . -maxdepth 3 -iname "*.html" ! -path "./node_modules/*" ! -path "./android/*" ! -path "./www/*" | head -n 1)
+          if [ -z "$HTML_FILE" ]; then
+            echo "ERROR: No .html file found in repository!"
             exit 1
           fi
+          echo "Using HTML file: $HTML_FILE"
+          cp "$HTML_FILE" www/index.html
 
       - name: Prepare Capacitor project
         run: |
@@ -67,4 +67,5 @@ jobs:
           name: nur-cargo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
 
