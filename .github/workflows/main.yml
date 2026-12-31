@@ -1,4 +1,3 @@
-
 name: Build Nur Cargo APK
 
 on:
@@ -22,6 +21,14 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | sdkmanager --licenses || true
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "8933bad161af4178b1185d1a37fbf41ea5269c55\n" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "d56f5fd8778797260555ca0fb367399a76a9e337\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          printf "84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+
       - name: Prepare Capacitor project
         run: |
           npm init -y
@@ -42,3 +49,4 @@ jobs:
         with:
           name: nur-cargo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
