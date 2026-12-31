@@ -3,7 +3,8 @@ name: Build Nur Cargo APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -11,6 +12,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -20,33 +26,42 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: |
-          yes | sdkmanager --licenses || true
-          mkdir -p "$ANDROID_HOME/licenses"
-          printf "8933bad161af4178b1185d1a37fbf41ea5269c55\n" > "$ANDROID_HOME/licenses/android-sdk-license"
-          printf "d56f5fd8778797260555ca0fb367399a76a9e337\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
-          printf "84831b9409646a918e30573bab4c9c91346d8abd\n" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+        with:
+          api-level: 34
+          build-tools-version: "34.0.0"
+          cache: true
 
       - name: Prepare Capacitor project
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Nur Cargo" "com.koldosevam.nurcargo" --web-dir=www
+          set -e
           mkdir -p www
-          cp "Nur Cargo.html" www/index.html
+          if [ -f "Nur Cargo.html" ]; then
+            cp "Nur Cargo.html" www/index.html
+          elif [ -f "index.html" ]; then
+            cp "index.html" www/index.html
+          else
+            echo "ERROR: Nur Cargo.html or index.html not found!"
+            exit 1
+          fi
+
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "Nur Cargo" "com.koldosevam.nurcargo" --web-dir=www
           npx cap add android
+          npx cap sync android
 
       - name: Build Debug APK
         run: |
+          set -e
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: nur-cargo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
 
