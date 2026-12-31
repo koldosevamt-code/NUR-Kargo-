@@ -28,20 +28,20 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Check HTML file
         run: |
           set -e
-          ls -la
           mkdir -p www
           if [ -f "Nur Cargo.html" ]; then
             cp "Nur Cargo.html" www/index.html
           elif [ -f "index.html" ]; then
             cp "index.html" www/index.html
           else
-            echo "ERROR: Nur Cargo.html or index.html not found in repo root"
+            echo "ERROR: Nur Cargo.html or index.html not found!"
             exit 1
           fi
 
@@ -67,3 +67,4 @@ jobs:
           name: nur-cargo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
